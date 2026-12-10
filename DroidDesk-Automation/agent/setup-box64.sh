@@ -11,6 +11,7 @@ echo "[DroidDesk] UNITY-ALL-IN-ONE-R3 starting."
 command -v proot-distro >/dev/null || { echo "[ERROR] proot-distro missing in Termux."; exit 1; }
 command -v curl >/dev/null || { echo "[ERROR] curl missing in Termux."; exit 1; }
 command -v tar >/dev/null || { echo "[ERROR] tar missing in Termux."; exit 1; }
+command -v xz >/dev/null || { echo "[Unity] Installing Termux xz utility."; pkg install -y xz-utils; }
 
 # Stage 1: Fetch Box64 source outside Ubuntu to avoid the broken Ubuntu-Proot Git TLS path.
 BOX64_ARCHIVE="$CACHE/box64-main.tar.gz"
@@ -65,11 +66,16 @@ UNITY_VERSION="6000.3.0f1"
 UNITY_CHANGESET="d1870ce95baf"
 UNITY_ARCHIVE="$CACHE/Unity-${UNITY_VERSION}.tar.xz"
 UNITY_URL="https://download.unity3d.com/download_unity/${UNITY_CHANGESET}/LinuxEditorInstaller/Unity-${UNITY_VERSION}.tar.xz"
-if [ ! -s "$UNITY_ARCHIVE" ]; then
-  echo "[Unity] Downloading official Unity ${UNITY_VERSION} Linux Editor archive. This is a large download."
+if [ ! -s "$UNITY_ARCHIVE" ] || ! xz -t "$UNITY_ARCHIVE" >/dev/null 2>&1; then
+  echo "[Unity] Downloading/resuming official Unity ${UNITY_VERSION} Linux Editor archive. This is a large download."
   curl -fL --retry 5 --retry-all-errors --continue-at - --connect-timeout 30 --max-time 14400 "$UNITY_URL" -o "$UNITY_ARCHIVE"
+  if ! xz -t "$UNITY_ARCHIVE"; then
+    echo "[Unity] Partial archive failed validation; retrying a clean download."
+    rm -f "$UNITY_ARCHIVE"
+    curl -fL --retry 5 --retry-all-errors --connect-timeout 30 --max-time 14400 "$UNITY_URL" -o "$UNITY_ARCHIVE"
+    xz -t "$UNITY_ARCHIVE"
+  fi
 fi
-xz -t "$UNITY_ARCHIVE"
 echo "[Unity] Official Editor archive downloaded: $(du -h "$UNITY_ARCHIVE" | awk '{print $1}')"
 
 # Stage 4: Extract Editor and create a Box64 launcher.
