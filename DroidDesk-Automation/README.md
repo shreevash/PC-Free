@@ -7,8 +7,8 @@ A safe GitHub-to-Termux control bridge for the existing DroidDesk installation.
 - Supports fixed allow-listed actions only; it never executes shell text from GitHub.
 - Adds two voice phrases: **“ChatGPT start”** and **“ChatGPT stop”**.
 - “ChatGPT start” starts the local GitHub task poller and opens the ChatGPT Android app.
-- “ChatGPT stop” invokes a local emergency script that stops the task poller and voice listener, requests the existing Linux desktop shutdown, and returns Android to Home.
-- The emergency script does not depend on Accessibility or GitHub connectivity.
+- “ChatGPT stop” invokes a local emergency script that stops the task poller, requests the existing Linux desktop shutdown, and returns Android to Home. The small voice controller stays available so a later “ChatGPT start” can work; stop it completely with `bash ~/stop-droiddesk-voice.sh`.
+- The emergency script does not depend on Accessibility or GitHub connectivity. The voice controller uses Android speech recognition and therefore needs microphone access; it is not a hidden always-on wake-word service.
 
 ## Safety and Android limitations
 - The stop path is local; it does not require Accessibility to be working.
