@@ -1,4 +1,4 @@
 {
-  "task_id": "setup-accessibility-bridge-20261210-01",
-  "action": "setup_accessdroid"
+  "task_id": "setup-voice-recovery-20261210-02",
+  "action": "setup_voice_control"
 }
