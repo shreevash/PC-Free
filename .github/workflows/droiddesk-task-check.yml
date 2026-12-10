@@ -24,7 +24,7 @@ jobs:
           with open(p, encoding='utf-8') as f:
               d = json.load(f)
           assert isinstance(d.get('task_id'), str) and d['task_id']
-          assert d.get('action') in {'none', 'status', 'start_desktop', 'stop_desktop', 'launch_code_oss'}
+          assert d.get('action') in {'none', 'status', 'start_desktop', 'stop_desktop', 'launch_code_oss', 'setup_accessdroid'}
           assert set(d).issubset({'task_id', 'action'}), 'Unexpected task fields'
           print('DroidDesk task manifest is valid.')
           PY
