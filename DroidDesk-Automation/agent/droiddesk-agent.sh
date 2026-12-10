@@ -13,7 +13,7 @@ for bin in curl python; do
   command -v "$bin" >/dev/null 2>&1 || { log "Missing dependency: $bin"; exit 1; }
 done
 
-curl -fsSL --connect-timeout 10 --max-time 20 "$TASK_URL" -o "$TMP" || {
+curl -fsSL --connect-timeout 10 --max-time 20 "${TASK_URL}?_=$(date +%s)" -o "$TMP" || {
   log "Could not fetch task manifest; no action taken."
   exit 1
 }
