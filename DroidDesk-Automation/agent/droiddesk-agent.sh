@@ -26,7 +26,7 @@ task_id = d.get("task_id")
 action = d.get("action")
 if not isinstance(task_id, str) or not task_id or len(task_id) > 100:
     raise SystemExit("invalid task_id")
-if action not in {"none", "status", "start_desktop", "stop_desktop"}:
+if action not in {"none", "status", "start_desktop", "stop_desktop", "launch_code_oss"}:
     raise SystemExit("unsupported action")
 print(task_id)
 print(action)
@@ -66,6 +66,18 @@ case "$action" in
     else
       log "XFCE not detected after 45 seconds; inspect $LOG."
       exit 1
+    fi
+    ;;
+  launch_code_oss)
+    pgrep -f "[/]code-oss" >/dev/null 2>&1 && { log "Code OSS already appears to be running."; }
+    if ! pgrep -f "[/]code-oss" >/dev/null 2>&1; then
+      CODE_BIN="$(command -v code-oss || true)"
+      [ -n "$CODE_BIN" ] || { log "Code OSS command not found in Termux PATH."; exit 1; }
+      log "Launching Code OSS from Termux: $CODE_BIN"
+      nohup "$CODE_BIN" >/dev/null 2>>"$LOG" </dev/null &
+      sleep 3
+      pgrep -f "[/]code-oss" >/dev/null 2>&1 || { log "Code OSS launch was not confirmed; inspect X11/Code OSS logs."; exit 1; }
+      log "CODE_OSS=RUNNING"
     fi
     ;;
   stop_desktop)
