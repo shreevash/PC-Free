@@ -29,13 +29,18 @@ if [ ! -s "$BOX64_ARCHIVE" ] || ! tar -tzf "$BOX64_ARCHIVE" >/dev/null 2>&1; the
 fi
 echo "[Box64] Source archive ready: $(du -h "$BOX64_ARCHIVE" | awk '{print $1}')"
 
-# Stage 2: Build Box64 inside Ubuntu. Parallel=1 is intentional to reduce OOM risk.
-proot-distro login ubuntu -- env BOX64_ARCHIVE="$BOX64_ARCHIVE" bash -lc '
+# Stage 2: Reuse the existing Box64 installation. Build only if missing.
+if proot-distro login ubuntu -- box64 --version >/dev/null 2>&1; then
+  echo "[Box64] Existing Box64 installation detected; skipping rebuild."
+  proot-distro login ubuntu -- box64 --version
+else
+  echo "[Box64] Box64 not installed; building once inside Ubuntu."
+  proot-distro login ubuntu -- env BOX64_ARCHIVE="$BOX64_ARCHIVE" bash -lc '
 set -Eeuo pipefail
 echo "[Box64] Ubuntu architecture: $(dpkg --print-architecture)"
 [ "$(dpkg --print-architecture)" = arm64 ] || { echo "[ERROR] Ubuntu is not arm64."; exit 1; }
-avail_kb=$(awk "/MemAvailable:/ {print \$2}" /proc/meminfo)
-free_kb=$(df -Pk / | awk "NR==2 {print \$4}")
+avail_kb=$(awk "/MemAvailable:/ {print \\$2}" /proc/meminfo)
+free_kb=$(df -Pk / | awk "NR==2 {print \\$4}")
 echo "[Box64] Available RAM: $((avail_kb/1024)) MiB; free disk: $((free_kb/1024)) MiB"
 [ "$free_kb" -ge 12582912 ] || { echo "[ERROR] Need 12 GiB free for Box64 plus Unity Editor archive."; exit 1; }
 [ "$avail_kb" -ge 1572864 ] || { echo "[ERROR] Available RAM below 1.5 GiB; refusing risky compile."; exit 1; }
@@ -59,6 +64,7 @@ command -v box64
 box64 --version || box64 -v
 echo "[Box64] BUILD_STAGE_COMPLETE"
 '
+fi
 
 # Stage 3: Download the official Unity 6.3 LTS Linux Editor installer.
 # Official Unity release page links this exact Linux installer.
