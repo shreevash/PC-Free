@@ -31,13 +31,15 @@ if [ "$avail_kb" -lt 1572864 ]; then
 fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends git cmake build-essential python3
+apt-get install -y --no-install-recommends ca-certificates git cmake build-essential python3
+update-ca-certificates
+# Use Ubuntu's trusted CA bundle explicitly, avoiding stale/inherited CA paths.
 mkdir -p /opt
 if [ ! -d /opt/box64-src/.git ]; then
   rm -rf /opt/box64-src
-  git clone --depth 1 https://github.com/ptitSeb/box64.git /opt/box64-src
+  env -u GIT_SSL_CAINFO -u SSL_CERT_FILE -u CURL_CA_BUNDLE git -c http.sslCAInfo=/etc/ssl/certs/ca-certificates.crt clone --depth 1 https://github.com/ptitSeb/box64.git /opt/box64-src
 else
-  git -C /opt/box64-src pull --ff-only
+  env -u GIT_SSL_CAINFO -u SSL_CERT_FILE -u CURL_CA_BUNDLE git -c http.sslCAInfo=/etc/ssl/certs/ca-certificates.crt -C /opt/box64-src pull --ff-only
 fi
 rm -rf /opt/box64-src/build
 cmake -S /opt/box64-src -B /opt/box64-src/build \
