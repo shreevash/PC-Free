@@ -27,7 +27,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
     d = json.load(f)
 task_id = d.get("task_id")
 action = d.get("action")
-allowed = {"none", "status", "start_desktop", "stop_desktop", "launch_code_oss", "setup_accessdroid", "setup_voice_control"}
+allowed = {"none", "status", "start_desktop", "stop_desktop", "launch_code_oss", "setup_accessdroid", "setup_voice_control", "setup_box64"}
 if not isinstance(task_id, str) or not task_id or len(task_id) > 100:
     raise SystemExit("invalid task_id")
 if action not in allowed:
@@ -94,6 +94,17 @@ case "$action" in
     chmod 700 "$SETUP"
     log "Preparing AccessDroid accessibility bridge."
     bash "$SETUP" >> "$LOG" 2>&1 || { log "AccessDroid setup did not complete; see setup output above."; exit 1; }
+    ;;
+  setup_box64)
+    SETUP="$HOME_DIR/.droiddesk-automation/setup-box64.sh"
+    mkdir -p "$(dirname "$SETUP")"
+    if ! curl -fsSL --retry 3 --connect-timeout 10 --max-time 60 "https://raw.githubusercontent.com/shreevash/PC-Free/main/DroidDesk-Automation/agent/setup-box64.sh?nocache=$(date +%s)" -o "$SETUP"; then
+      log "ERROR could not download Box64 setup script."
+      exit 1
+    fi
+    chmod 700 "$SETUP"
+    log "Starting Box64 ARM64 compatibility setup inside Ubuntu."
+    bash "$SETUP" >> "$LOG" 2>&1 || { log "Box64 setup failed; see setup output above."; exit 1; }
     ;;
   setup_voice_control)
     SETUP="$HOME_DIR/.droiddesk-automation/setup-voice-control.sh"
