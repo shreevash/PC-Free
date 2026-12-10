@@ -25,8 +25,8 @@ while true; do
       ;;
     "chatgpt stop"|"chat gpt stop")
       log "Recognized STOP. Running local emergency recovery."
-      nohup bash "$BIN/droiddesk-emergency-stop.sh" >>"$LOG" 2>&1 </dev/null &
-      exit 0
+      bash "$BIN/droiddesk-emergency-stop.sh" >>"$LOG" 2>&1 || true
+      log "Automation stopped; voice controller remains available for the next START phrase."
       ;;
     "")
       sleep 1
