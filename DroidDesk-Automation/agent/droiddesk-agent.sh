@@ -71,12 +71,17 @@ case "$action" in
       log "ERROR Code OSS executable not found in Termux."
       exit 1
     fi
-    if pgrep -f '[c]ode-oss' >/dev/null 2>&1; then
-      log "Code OSS process already exists."
+    export DISPLAY="${DISPLAY:-:0}"
+    export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$TMPDIR}"
+    log "Launching Code OSS with DISPLAY=$DISPLAY"
+    nohup "$CODE_BIN" --no-sandbox --disable-gpu --disable-dev-shm-usage >> "$LOG" 2>&1 </dev/null &
+    launch_pid=$!
+    sleep 3
+    if kill -0 "$launch_pid" 2>/dev/null; then
+      log "Code OSS launcher is still running (PID $launch_pid)."
     else
-      log "Launching Code OSS: $CODE_BIN"
-      nohup "$CODE_BIN" >> "$LOG" 2>&1 </dev/null &
-      log "Code OSS launch requested (PID $!)."
+      log "Code OSS launcher exited; recent output follows:"
+      tail -n 25 "$LOG" >> "$LOG"
     fi
     ;;
   stop_desktop)
