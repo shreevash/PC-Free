@@ -44,16 +44,32 @@ case "$action" in
   status)
     log "Checking local services."
     pgrep -f 'termux-x11.*:0' >/dev/null && log "X11=RUNNING" || log "X11=STOPPED"
-    pgrep -x xfce4-session >/dev/null && log "XFCE=RUNNING" || log "XFCE=STOPPED"
+    pgrep -f 'xfce4-session|xfce4-panel|xfwm4' >/dev/null && log "XFCE=RUNNING" || log "XFCE=STOPPED"
     proot-distro login ubuntu -- /usr/bin/true >/dev/null 2>&1 && log "UBUNTU=OK" || log "UBUNTU=FAILED"
     ;;
   start_desktop)
-    [ -x "$ROOT/start-x11.sh" ] || { log "Missing ~/start-x11.sh"; exit 1; }
-    log "Starting/recovering local desktop."
-    bash "$ROOT/start-x11.sh" >>"$LOG" 2>&1
+    [ -f "$ROOT/start-x11.sh" ] || { log "Missing ~/start-x11.sh"; exit 1; }
+    log "Launching desktop recovery in background."
+    nohup bash "$ROOT/start-x11.sh" >>"$LOG" 2>&1 </dev/null &
+    launch_pid=$!
+    log "Desktop launcher PID=$launch_pid"
+    ready=0
+    for attempt in $(seq 1 45); do
+      if pgrep -f 'xfce4-session|xfce4-panel|xfwm4' >/dev/null 2>&1; then
+        ready=1
+        break
+      fi
+      sleep 1
+    done
+    if [ "$ready" -eq 1 ]; then
+      log "XFCE=RUNNING (desktop launch confirmed)."
+    else
+      log "XFCE not detected after 45 seconds; inspect $LOG."
+      exit 1
+    fi
     ;;
   stop_desktop)
-    [ -x "$ROOT/stop-linux.sh" ] || { log "Missing ~/stop-linux.sh"; exit 1; }
+    [ -f "$ROOT/stop-linux.sh" ] || { log "Missing ~/stop-linux.sh"; exit 1; }
     log "Stopping local desktop."
     bash "$ROOT/stop-linux.sh" >>"$LOG" 2>&1
     ;;
