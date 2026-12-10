@@ -28,5 +28,9 @@ jobs:
           assert set(d).issubset({'task_id', 'action'}), 'Unexpected task fields'
           print('DroidDesk task manifest is valid.')
           PY
-      - name: Check agent shell syntax
-        run: bash -n DroidDesk-Automation/agent/droiddesk-agent.sh
+      - name: Check all shell scripts
+        run: |
+          bash -n DroidDesk-Automation/agent/droiddesk-agent.sh
+          bash -n DroidDesk-Automation/agent/setup-voice-control.sh
+          bash -n DroidDesk-Automation/agent/voice-control.sh
+          bash -n DroidDesk-Automation/agent/emergency-stop.sh
