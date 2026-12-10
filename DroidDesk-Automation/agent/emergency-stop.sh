@@ -9,7 +9,14 @@ log "Emergency stop requested."
 PIDFILE="$HOME_DIR/.droiddesk-agent.pid"
 if [ -s "$PIDFILE" ]; then
   pid="$(cat "$PIDFILE" 2>/dev/null)"
-  case "$pid" in *[!0-9]*|"") ;; *) kill "$pid" 2>/dev/null || true ;; esac
+  case "$pid" in
+    *[!0-9]*|"") ;;
+    *)
+      # Stop any currently running agent child first, then the polling loop.
+      pkill -TERM -P "$pid" 2>/dev/null || true
+      kill -TERM "$pid" 2>/dev/null || true
+      ;;
+  esac
   rm -f "$PIDFILE"
 fi
 # Stop the Linux desktop through the existing local shutdown script.
