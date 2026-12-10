@@ -1,0 +1,32 @@
+name: DroidDesk task manifest check
+on:
+  push:
+    paths:
+      - 'DroidDesk-Automation/control/task.json'
+      - 'DroidDesk-Automation/agent/**'
+      - '.github/workflows/droiddesk-task-check.yml'
+  pull_request:
+    paths:
+      - 'DroidDesk-Automation/control/task.json'
+      - 'DroidDesk-Automation/agent/**'
+      - '.github/workflows/droiddesk-task-check.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate task manifest and action allowlist
+        run: |
+          python - <<'PY'
+          import json
+          p = 'DroidDesk-Automation/control/task.json'
+          with open(p, encoding='utf-8') as f:
+              d = json.load(f)
+          assert isinstance(d.get('task_id'), str) and d['task_id']
+          assert d.get('action') in {'none', 'status', 'start_desktop', 'stop_desktop'}
+          assert set(d).issubset({'task_id', 'action'}), 'Unexpected task fields'
+          print('DroidDesk task manifest is valid.')
+          PY
+      - name: Check agent shell syntax
+        run: bash -n DroidDesk-Automation/agent/droiddesk-agent.sh
