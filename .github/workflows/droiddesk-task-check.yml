@@ -34,3 +34,4 @@ jobs:
           bash -n DroidDesk-Automation/agent/setup-voice-control.sh
           bash -n DroidDesk-Automation/agent/voice-control.sh
           bash -n DroidDesk-Automation/agent/emergency-stop.sh
+          bash -n DroidDesk-Automation/agent/setup-accessdroid.sh
