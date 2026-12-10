@@ -25,8 +25,10 @@ jobs:
               d = json.load(f)
           assert isinstance(d.get('task_id'), str) and d['task_id']
           assert d.get('action') in {'none', 'status', 'start_desktop', 'stop_desktop'}
-          assert set(d).issubset({'task_id', 'action'}), 'Unexpected task fields'
+          assert set(d) == {'task_id', 'action'}, 'Unexpected task fields'
           print('DroidDesk task manifest is valid.')
           PY
-      - name: Check agent shell syntax
-        run: bash -n DroidDesk-Automation/agent/droiddesk-agent.sh
+      - name: Check shell syntax
+        run: |
+          bash -n DroidDesk-Automation/agent/droiddesk-agent.sh
+          bash -n DroidDesk-Automation/agent/install-termux.sh
